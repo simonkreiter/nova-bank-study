@@ -38,7 +38,7 @@ export function Home({ balance, game, played, target, toast, toastCoin = true, a
       const live = document.querySelector<HTMLElement>('[data-live="true"]')
       if (!live) return
       const box = live.getBoundingClientRect()
-      if (box.bottom > window.innerHeight - 110) window.scrollBy({ top: box.bottom - window.innerHeight + 130, behavior: 'smooth' })
+      if (box.bottom > window.innerHeight - 110) window.scrollBy({ top: box.bottom - window.innerHeight + 130, behavior: 'instant' })
     }, 450)
     return () => window.clearTimeout(timer)
   }, [target])
