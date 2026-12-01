@@ -1,0 +1,108 @@
+/* Tokens from the Figma collection "nova v2" (file Nova Bank, page "Prototyp v2 Studie"). Names follow the
+   variables' WEB code syntax, so a token in Figma and here is the same word. */
+:root {
+  --bg-page: #000000;
+  --bg-elevated: #121417;
+  --glass-fill: rgba(255, 255, 255, 0.08);
+  --glass-fill-strong: rgba(255, 255, 255, 0.14);
+  --glass-stroke: rgba(255, 255, 255, 0.1);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.62);
+  --text-muted: rgba(255, 255, 255, 0.4);
+  --text-on-light: #0a1418;
+  --accent-cyan: #57eaee;
+  --accent-blue: #2f6bff;
+  --accent-gold: #f5c66b;
+  --accent-lime: #c6f36b;
+  --accent-peg: #9ff7fb;
+  --cta-bg: #ffffff;
+  --cta-fg: #000000;
+  --tab-active: rgba(255, 255, 255, 0.16);
+  --status-success: #56d298;
+  --tier-bronze: #d28a55;
+  --tier-silver: #c9d2d9;
+  --overlay-scrim: rgba(0, 0, 0, 0.6);
+
+  --space-xs: 4px;
+  --space-sm: 6px;
+  --space-s: 8px;
+  --space-m: 12px;
+  --space-l: 16px;
+  --space-xl: 20px;
+  --space-2xl: 24px;
+  --radius-s: 10px;
+  --radius-m: 14px;
+  --radius-card: 18px;
+  --radius-card-m: 20px;
+  --radius-card-l: 22px;
+  --radius-card-xl: 28px;
+  --radius-pill: 999px;
+  --glass-blur: blur(24px);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--text-primary);
+  background: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; background: var(--bg-page); }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+button:disabled { cursor: default; }
+
+/* The phone column: full screen on a phone, a centred 430 px column on a desktop or inside a wide iframe. */
+.app { position: relative; max-width: 430px; min-height: 100%; margin: 0 auto; overflow: hidden; background: var(--bg-page); }
+.screen { position: relative; min-height: 100dvh; padding: 12px 16px 120px; display: flex; flex-direction: column; }
+.hero-bg { position: absolute; inset: 0 0 auto 0; height: 690px; background: url('/nova-bank-study/art/hero-bg.jpg') center top / cover no-repeat; pointer-events: none; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+.hero-bg.dim { opacity: 0.72; }
+.screen > *:not(.hero-bg):not(.bottom):not(.confetti) { position: relative; }
+
+.glass { background: var(--glass-fill); border: 1px solid var(--glass-stroke); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+.glass-strong { background: var(--glass-fill-strong); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+.art { display: block; pointer-events: none; user-select: none; }
+
+/* Typography: the Figma text styles Nova/Display, Title, Body, Label. */
+.t-display { font-size: 60px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+.t-display-m { font-size: 52px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; }
+.t-title-l { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+.t-title-m { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.t-body-l { font-size: 17px; font-weight: 600; }
+.t-body-m { font-size: 15px; }
+.t-body-s { font-size: 14px; line-height: 1.4; }
+.t-label { font-size: 13px; font-weight: 500; }
+.t-label-s { font-size: 12px; font-weight: 500; }
+.muted { color: var(--text-secondary); }
+.faint { color: var(--text-muted); }
+.center { text-align: center; }
+
+.cta { width: 100%; height: 56px; border-radius: var(--radius-pill); background: var(--cta-bg); color: var(--cta-fg); font-size: 17px; font-weight: 600; transition: transform 0.12s ease, opacity 0.2s; }
+.cta:active { transform: scale(0.97); }
+.cta.secondary { background: var(--glass-fill-strong); color: var(--text-primary); }
+.cta:disabled { opacity: 0.45; }
+.bottom { position: fixed; left: 0; right: 0; margin: 0 auto; bottom: 0; width: min(100%, 430px); padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); z-index: 20; }
+.free { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 10px; }
+
+.coach { display: inline-block; background: var(--accent-cyan); color: var(--cta-fg); font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 12px; animation: coach 1.6s ease-in-out infinite; }
+@keyframes coach { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.locked { opacity: 0.35; pointer-events: none; }
+.pulse { box-shadow: 0 0 0 0 rgba(87, 234, 238, 0.7); animation: pulse 1.6s ease-out infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(87, 234, 238, 0.65); } 100% { box-shadow: 0 0 0 16px rgba(87, 234, 238, 0); } }
+
+.fade-in { animation: fadein 0.35s ease both; }
+@keyframes fadein { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: none; } }
+.screen.fade-in { animation-name: fadeonly; }
+@keyframes fadeonly { from { opacity: 0; } to { opacity: 1; } }
+.pop { animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes pop { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
+.float { animation: float 4s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.confetti i { position: absolute; top: -20px; width: 8px; height: 16px; border-radius: 2px; animation: fall 2.6s linear infinite; }
+@keyframes fall { to { transform: translateY(900px) rotate(540deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+@keyframes sheet { from { transform: translateY(100%); } to { transform: none; } }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
