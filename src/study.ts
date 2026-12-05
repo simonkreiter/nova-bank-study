@@ -16,7 +16,8 @@ export type Result = {
 }
 
 const params = new URLSearchParams(window.location.search)
-const rawFlow = params.get('flow')
+// Old survey links still say flow=scratch: the scratch card was replaced by Mystic Words.
+const rawFlow = params.get('flow') === 'scratch' ? 'words' : params.get('flow')
 export const flow: Flow | null = FLOWS.includes(rawFlow as Flow) ? (rawFlow as Flow) : null
 export const caseId = params.get('case') ?? ''
 export const lang: Lang = params.get('lang') === 'en' ? 'en' : 'de'
