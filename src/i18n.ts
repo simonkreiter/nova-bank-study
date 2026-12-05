@@ -6,6 +6,7 @@ export type Lang = 'en' | 'de'
 const en = {
   search: 'Search',
   novaPoints: 'Nova Points',
+  rewards: 'Rewards',
   earnRate: '1 point per €2 card spend',
   bronze: 'Bronze',
   silver: 'Silver',
@@ -35,7 +36,7 @@ const en = {
   tabHome: 'Home',
   tabCards: 'Cards',
   tabPayments: 'Payments',
-  tabPoints: 'Points',
+  tabPoints: 'Rewards',
   tabProfile: 'Profile',
   tapPlayNow: 'Tap “Play now” to start',
   continueSurvey: 'Continue to survey',
@@ -48,7 +49,7 @@ const en = {
   plusPoints: '+{n} points',
   collectPoints: 'Collect points',
   collectN: 'Collect {n} points',
-  backToPoints: 'Back to Points',
+  backToPoints: 'Back to Rewards',
   completed: '{game}, completed.',
   spendInMarket: 'Spend your points in the Marketplace.',
 
@@ -180,6 +181,7 @@ export type Strings = typeof en
 const de: Strings = {
   search: 'Suchen',
   novaPoints: 'Nova Punkte',
+  rewards: 'Rewards',
   earnRate: '1 Punkt pro 2 € Kartenzahlung',
   bronze: 'Bronze',
   silver: 'Silber',
@@ -209,7 +211,7 @@ const de: Strings = {
   tabHome: 'Start',
   tabCards: 'Karten',
   tabPayments: 'Zahlungen',
-  tabPoints: 'Punkte',
+  tabPoints: 'Rewards',
   tabProfile: 'Profil',
   tapPlayNow: 'Tippe auf „Jetzt spielen“',
   continueSurvey: 'Weiter zur Umfrage',
@@ -222,7 +224,7 @@ const de: Strings = {
   plusPoints: '+{n} Punkte',
   collectPoints: 'Punkte einsammeln',
   collectN: '{n} Punkte einsammeln',
-  backToPoints: 'Zurück zu den Punkten',
+  backToPoints: 'Zurück zu Rewards',
   completed: '{game} geschafft.',
   spendInMarket: 'Löse deine Punkte im Marketplace ein.',
 

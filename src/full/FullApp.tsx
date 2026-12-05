@@ -161,7 +161,7 @@ export function FullApp() {
     screen = (
       <div className="screen app-screen">
         <div className="hero-bg dim" style={{ height: 260 }} />
-        <ScreenHeader label={S.novaPoints} title={title} balance={points} onBack={back} />
+        <ScreenHeader label={S.rewards} title={title} balance={points} onBack={back} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {sub === 'streak' && <Streak />}
           {sub === 'levels' && <Levels />}

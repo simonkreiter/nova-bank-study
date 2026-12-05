@@ -59,7 +59,7 @@ export function Tour({ onFinish }: { onFinish: (balance: number) => void }) {
   return (
     <div className="screen">
       <div className="hero-bg dim" style={{ height: 260 }} />
-      <ScreenHeader label={S.novaPoints} title={titles[step]} balance={balance} />
+      <ScreenHeader label={S.rewards} title={titles[step]} balance={balance} />
       <div key={step} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {step === 'streak' && <Streak />}
         {step === 'levels' && <Levels />}

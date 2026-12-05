@@ -77,7 +77,7 @@ export function PointsHub(props: HubProps) {
       <div className="hero-bg" />
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 8 }}>
         <Logo size={34} />
-        <span className="t-title-m" style={{ flex: 1 }}>{S.novaPoints}</span>
+        <span className="t-title-m" style={{ flex: 1 }}>{S.rewards}</span>
         <Avatar />
       </div>
 
@@ -211,7 +211,7 @@ export function MissionsScreen({ balance, missions, dailyDone, chestReady, chest
   return (
     <div className="screen app-screen">
       <div className="hero-bg dim" style={{ height: 300 }} />
-      <ScreenHeader label={S.novaPoints} title={T.missionsTitle} balance={balance} onBack={onBack} />
+      <ScreenHeader label={S.rewards} title={T.missionsTitle} balance={balance} onBack={onBack} />
 
       <div className="glass" style={{ borderRadius: 'var(--radius-card-l)', padding: 16, display: 'flex', alignItems: 'center', gap: 14, background: 'linear-gradient(135deg, rgba(87,234,238,.12), rgba(255,255,255,.04))' }}>
         <button onClick={chestReady ? onChest : undefined} disabled={!chestReady} style={{ flex: 'none' }} aria-label={T.openChest}>
@@ -254,7 +254,7 @@ export function JackpotScreen({ balance, pot, tickets, onBack, onReveal, onMissi
   return (
     <div className="screen app-screen">
       <div className="hero-bg dim" />
-      <ScreenHeader label={S.novaPoints} title={T.jackpotTitle} balance={balance} onBack={onBack} />
+      <ScreenHeader label={S.rewards} title={T.jackpotTitle} balance={balance} onBack={onBack} />
 
       <div className="center" style={{ position: 'relative' }}>
         <div style={{ position: 'relative', width: 220, height: 220, margin: '0 auto', display: 'grid', placeItems: 'center' }}>

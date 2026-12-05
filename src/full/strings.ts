@@ -109,7 +109,7 @@ const en = {
   noTickets: 'No tickets yet. Play a game to get one.',
 
   // Games and result
-  backToPoints: 'Back to Nova Points',
+  backToPoints: 'Back to Rewards',
   missionDone: 'Mission done: play a game',
   plusTicket: '+1 jackpot ticket',
 
@@ -225,7 +225,7 @@ const de: Strings = {
   jackpotFree: 'Kostenlos. Keine Zahlung nötig. Punkte sind nicht auszahlbar.',
   noTickets: 'Noch keine Lose. Spiel ein Spiel und hol dir eins.',
 
-  backToPoints: 'Zurück zu Nova Punkte',
+  backToPoints: 'Zurück zu Rewards',
   missionDone: 'Mission erledigt: ein Spiel spielen',
   plusTicket: '+1 Jackpot-Los',
 
