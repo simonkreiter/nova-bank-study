@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Blocks } from './screens/Blocks'
 import { Drop } from './screens/Drop'
 import { Home, gameTitle, type GameKey } from './screens/Home'
 import { Jackpot } from './screens/Jackpot'
@@ -15,7 +16,7 @@ import { Logo, S, f } from './ui'
 
 type Stage = 'start' | 'play' | 'result' | 'jackpot' | 'entered' | 'end'
 const START_BALANCE = 1240
-const ART: Record<GameKey, string> = { trivia: 'art-trivia.webp', spin: 'art-wheel.webp', scratch: 'art-scratch.webp', drop: 'art-drop.webp' }
+const ART: Record<GameKey, string> = { trivia: 'art-trivia.webp', spin: 'art-wheel.webp', scratch: 'art-scratch.webp', drop: 'art-drop.webp', blocks: 'art-blocks.webp' }
 
 export function App() {
   useEffect(() => {
@@ -43,8 +44,8 @@ function Study({ flow }: { flow: Flow }) {
     if (stage === 'end') post(result.current, 'auto')
   }, [stage])
 
-  function finishGame(points: number, right: number | null) {
-    result.current = { points, correct: right, jackpot: null }
+  function finishGame(points: number, right: number | null, score: number | null = null) {
+    result.current = { points, correct: right, jackpot: null, score }
     setStage('result')
   }
 
@@ -116,7 +117,12 @@ function Study({ flow }: { flow: Flow }) {
     if (flow === 'trivia' && points === 0) {
       return <Result image={ART.trivia} win={false} title={f(S.rightOf3, { n: correct ?? 0 })} lines={[S.soClose, S.newQuestions]} cta={S.backToPoints} onNext={() => toEnd()} />
     }
-    const lines = flow === 'trivia' ? [f(S.rightOf3Dot, { n: 3 }), f(S.completed, { game: 'Nova Trivia' })] : [f(S.completed, { game: gameTitle(game) }), S.spendInMarket]
+    const lines =
+      flow === 'trivia'
+        ? [f(S.rightOf3Dot, { n: 3 }), f(S.completed, { game: 'Nova Trivia' })]
+        : flow === 'blocks'
+          ? [f(S.gameScore, { n: result.current.score ?? 0 }), f(S.completed, { game: gameTitle(game) })]
+          : [f(S.completed, { game: gameTitle(game) }), S.spendInMarket]
     return <Result image={ART[game]} title={f(S.plusPoints, { n: 50 })} lines={lines} cta={flow === 'trivia' ? S.collectPoints : S.backToPoints} onNext={() => toEnd(50)} />
   }
 
@@ -137,6 +143,8 @@ function Study({ flow }: { flow: Flow }) {
       return <Scratch balance={balance} onCollect={() => finishGame(50, null)} />
     case 'drop':
       return <Drop balance={balance} onCollect={() => finishGame(50, null)} />
+    case 'blocks':
+      return <Blocks balance={balance} onDone={(score) => finishGame(50, null, score)} />
   }
 }
 

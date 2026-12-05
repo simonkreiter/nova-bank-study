@@ -1,14 +1,15 @@
 import { useEffect } from 'react'
 import { Avatar, Coach, Coin, Icon, Logo, S, art, num, useCountUp } from '../ui'
 
-export type GameKey = 'trivia' | 'spin' | 'scratch' | 'drop'
+export type GameKey = 'trivia' | 'spin' | 'scratch' | 'drop' | 'blocks'
 export type HomeTarget = 'play' | 'missions' | 'jackpot' | 'continue'
 
-const GAMES: Record<GameKey, { title: string; tag: 'knowledge' | 'chance'; art: string; desc: string }> = {
+const GAMES: Record<GameKey, { title: string; tag: 'knowledge' | 'chance' | 'skill'; art: string; desc: string }> = {
   trivia: { title: 'Nova Trivia', tag: 'knowledge', art: 'art-trivia.webp', desc: S.triviaDesc },
   spin: { title: 'Nova Spin', tag: 'chance', art: 'art-wheel.webp', desc: S.spinDesc },
   scratch: { title: 'Nova Scratch', tag: 'chance', art: 'art-scratch.webp', desc: S.scratchDesc },
   drop: { title: 'Nova Drop', tag: 'chance', art: 'art-drop.webp', desc: S.dropDesc },
+  blocks: { title: 'Jungle Block', tag: 'skill', art: 'art-blocks.webp', desc: S.blocksDesc },
 }
 
 export const gameTitle = (game: GameKey) => GAMES[game].title
@@ -103,7 +104,7 @@ export function Home({ balance, game, played, target, toast, toastCoin = true, a
         <img className={`art ${played ? '' : 'float'}`} src={art(g.art)} alt="" style={{ position: 'absolute', right: -4, top: -16, width: 124, height: 124, objectFit: 'cover', filter: played ? 'saturate(.55) brightness(.8)' : undefined }} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span className="t-label muted">{S.gameOfTheDay}</span>
-          <span style={{ background: g.tag === 'knowledge' ? 'var(--accent-lime)' : 'var(--accent-cyan)', color: 'var(--cta-fg)', fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 999 }}>{g.tag === 'knowledge' ? S.knowledge : S.chance}</span>
+          <span style={{ background: g.tag === 'knowledge' ? 'var(--accent-lime)' : g.tag === 'skill' ? 'var(--accent-gold)' : 'var(--accent-cyan)', color: 'var(--cta-fg)', fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 999 }}>{g.tag === 'knowledge' ? S.knowledge : g.tag === 'skill' ? S.skill : S.chance}</span>
         </div>
         <div className="t-title-l" style={{ marginTop: 8 }}>{g.title}</div>
         <p className="t-body-s muted" style={{ margin: '8px 0 16px', maxWidth: 220 }}>{played ? S.playedToday : g.desc}</p>

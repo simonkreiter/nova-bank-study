@@ -17,6 +17,10 @@ const en = {
   gameOfTheDay: 'Game of the day',
   knowledge: 'Knowledge',
   chance: 'Chance',
+  skill: 'Skill',
+  blocksDesc: '30 seconds to place blocks. Full rows and columns score.',
+  gameScore: 'Game score: {n}',
+  blocksHint: 'Drag the blocks onto the grid. Full rows and columns score.',
   playNow: 'Play now',
   playedToday: 'Played today. A new game is waiting tomorrow.',
   doneForToday: 'Done for today',
@@ -166,7 +170,7 @@ const en = {
 
   // Picker (only without ?flow=)
   pickerTitle: 'Nova Bank study prototype',
-  flowNames: { trivia: 'Trivia', spin: 'Spin', scratch: 'Scratch', drop: 'Drop', tour: 'Tour', jackpot: 'Jackpot' },
+  flowNames: { trivia: 'Trivia', spin: 'Spin', scratch: 'Scratch', drop: 'Drop', blocks: 'Blocks', tour: 'Tour', jackpot: 'Jackpot' },
 }
 
 export type Strings = typeof en
@@ -185,6 +189,10 @@ const de: Strings = {
   gameOfTheDay: 'Spiel des Tages',
   knowledge: 'Wissen',
   chance: 'Zufall',
+  skill: 'Geschick',
+  blocksDesc: '30 Sekunden Blöcke setzen. Volle Reihen und Spalten bringen Punkte.',
+  gameScore: 'Spielstand: {n}',
+  blocksHint: 'Zieh die Blöcke aufs Spielfeld. Volle Reihen und Spalten bringen Punkte.',
   playNow: 'Jetzt spielen',
   playedToday: 'Heute gespielt. Morgen wartet ein neues Spiel.',
   doneForToday: 'Für heute erledigt',
@@ -327,7 +335,7 @@ const de: Strings = {
   noEntry: 'Heute keine Jackpot-Teilnahme',
 
   pickerTitle: 'Nova Bank Studienprototyp',
-  flowNames: { trivia: 'Trivia', spin: 'Spin', scratch: 'Scratch', drop: 'Drop', tour: 'Rundgang', jackpot: 'Jackpot' },
+  flowNames: { trivia: 'Trivia', spin: 'Spin', scratch: 'Scratch', drop: 'Drop', blocks: 'Blocks', tour: 'Rundgang', jackpot: 'Jackpot' },
 }
 
 export const STRINGS: Record<Lang, Strings> = { en, de }

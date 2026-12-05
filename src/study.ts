@@ -5,13 +5,14 @@
 
 import type { Lang } from './i18n'
 
-export const FLOWS = ['trivia', 'spin', 'scratch', 'drop', 'tour', 'jackpot'] as const
+export const FLOWS = ['trivia', 'spin', 'scratch', 'drop', 'blocks', 'tour', 'jackpot'] as const
 export type Flow = (typeof FLOWS)[number]
 
 export type Result = {
   points: number | null
   correct: number | null
   jackpot: 'entered' | 'not_today' | null
+  score?: number | null
 }
 
 const params = new URLSearchParams(window.location.search)
@@ -32,6 +33,7 @@ export function post(result: Result, trigger: 'auto' | 'button') {
     points: result.points,
     correct: result.correct,
     jackpot: result.jackpot,
+    score: result.score ?? null,
     trigger,
   }
   if (window.parent !== window) window.parent.postMessage(message, '*')
