@@ -204,7 +204,7 @@ function MissionRow({ mission, onClaim }: { mission: Mission; onClaim: (mission:
   )
 }
 
-type MissionsProps = { balance: number; missions: Mission[]; dailyDone: number; chestReady: boolean; chestOpened: boolean; onBack: () => void; onClaim: (mission: Mission, button: Element) => void; onChest: () => void }
+type MissionsProps = { balance: number; missions: Mission[]; dailyDone: number; chestReady: boolean; chestOpened: boolean; onBack?: () => void; onClaim: (mission: Mission, button: Element) => void; onChest: () => void }
 
 export function MissionsScreen({ balance, missions, dailyDone, chestReady, chestOpened, onBack, onClaim, onChest }: MissionsProps) {
   const now = useNow()
@@ -235,7 +235,7 @@ export function MissionsScreen({ balance, missions, dailyDone, chestReady, chest
   )
 }
 
-type JackpotProps = { balance: number; pot: number; tickets: Ticket[]; onBack: () => void; onReveal: (id: string) => void; onMissions: () => void }
+type JackpotProps = { balance: number; pot: number; tickets: Ticket[]; onBack?: () => void; onReveal: (id: string) => void; onMissions?: () => void }
 
 export function JackpotScreen({ balance, pot, tickets, onBack, onReveal, onMissions }: JackpotProps) {
   const now = useNow()
@@ -295,7 +295,7 @@ export function JackpotScreen({ balance, pot, tickets, onBack, onReveal, onMissi
             </div>
           ))}
         </div>
-        <button className="cta secondary" style={{ marginTop: 14 }} onClick={onMissions}>{T.getMore}</button>
+        {onMissions && <button className="cta secondary" style={{ marginTop: 14 }} onClick={onMissions}>{T.getMore}</button>}
         <FreeLine text={T.jackpotFree} />
       </Section>
     </div>

@@ -1,28 +1,17 @@
-import { Coin, FreeLine, S, ScreenHeader, art, num } from '../ui'
+import { useState } from 'react'
+import { JackpotScreen } from '../full/Points'
+import { Coach, S } from '../ui'
 
-// The jackpot add-on (Figma J1): open after today's game, free to enter, no draw date, no countdown.
-export function Jackpot({ balance, onChoose }: { balance: number; onChoose: (entered: boolean) => void }) {
+// The jackpot add-on, as in the full app: a weekly draw (Sunday 20:00) for a 10,000 point pot. Today's game gave
+// the person one ticket; they flip it to see its number, then go back. Free, no points are spent.
+export function Jackpot({ balance, onDone }: { balance: number; onDone: () => void }) {
+  const [revealed, setRevealed] = useState(false)
   return (
-    <div className="screen">
-      <div className="hero-bg dim" />
-      <ScreenHeader label={S.addOn} title={S.jackpot} balance={balance} />
-      <div className="center pop" style={{ marginTop: 10 }}>
-        <img className="art float" src={art('art-jackpot.webp')} alt="" style={{ width: 250, height: 250, objectFit: 'cover', margin: '0 auto' }} />
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginTop: 4 }}>
-          <Coin size={40} tone="gold" />
-          <span className="t-display" style={{ color: 'var(--accent-gold)', textShadow: '0 0 30px rgba(245,198,107,.35)' }}>{num(10000)}</span>
-        </div>
-        <p className="t-body-m" style={{ margin: '18px 12px 0', lineHeight: 1.5 }}>
-          {S.jackpotText1}
-          <br />
-          <span className="muted">{S.jackpotText2}</span>
-        </p>
-      </div>
+    <>
+      <JackpotScreen balance={balance} pot={10000} tickets={[{ id: '31-4087', revealed }]} onReveal={() => setRevealed(true)} />
       <div className="bottom">
-        <button className="cta pulse" onClick={() => onChoose(true)}>{S.enterJackpot}</button>
-        <button className="cta secondary" style={{ marginTop: 10 }} onClick={() => onChoose(false)}>{S.notToday}</button>
-        <FreeLine text={S.jackpotFree} />
+        {revealed ? <button className="cta pulse pop" onClick={onDone}>{S.backToPoints}</button> : <div><Coach>{S.tapTicket}</Coach></div>}
       </div>
-    </div>
+    </>
   )
 }

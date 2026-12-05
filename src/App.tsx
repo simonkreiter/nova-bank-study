@@ -15,7 +15,7 @@ import { Logo, S, f } from './ui'
 // One fixed path per flow, as on the Figma page (sections 1 to 6). Each starts in Nova Points, ends back there
 // with "Continue to survey", and reports to the questionnaire.
 
-type Stage = 'start' | 'play' | 'result' | 'jackpot' | 'entered' | 'end'
+type Stage = 'start' | 'play' | 'result' | 'jackpot' | 'end'
 const START_BALANCE = 1240
 const ART: Record<GameKey, string> = { trivia: 'art-trivia.webp', spin: 'art-wheel.webp', words: 'art-words.webp', drop: 'art-drop.webp', blocks: 'art-blocks.webp' }
 
@@ -89,7 +89,7 @@ function Study({ flow }: { flow: Flow }) {
     return (
       <Tour
         onFinish={(final) => {
-          result.current = { points: 5, correct: null, jackpot: null }
+          result.current = { points: 60, correct: null, jackpot: null }
           setBalance(final)
           setStage('end')
         }}
@@ -98,17 +98,13 @@ function Study({ flow }: { flow: Flow }) {
   }
 
   if (flow === 'jackpot') {
-    if (stage === 'entered') {
-      return <Result image="art-jackpot.webp" title={S.youreIn} lines={[S.someoneWins, S.letYouKnow]} cta={S.backToPoints} onNext={() => toEnd()} />
-    }
     return (
       <Jackpot
         balance={balance}
-        onChoose={(yes) => {
-          setEntered(yes)
-          result.current = { points: null, correct: null, jackpot: yes ? 'entered' : 'not_today' }
-          if (yes) setStage('entered')
-          else toEnd()
+        onDone={() => {
+          setEntered(true)
+          result.current = { points: null, correct: null, jackpot: 'entered' }
+          toEnd()
         }}
       />
     )

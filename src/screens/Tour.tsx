@@ -1,34 +1,72 @@
 import { useState, type ReactNode } from 'react'
+import { ChestModal, flyCoins } from '../full/fx'
+import { MissionsScreen, type Mission } from '../full/Points'
+import { T } from '../full/strings'
 import { Coach, Coin, Confetti, Icon, S, ScreenHeader, art, f, num } from '../ui'
 
-// The guided tour (Figma R1 to R7): claim a mission, see the streak, the levels and the Marketplace, redeem
-// an eSIM. Balance 1,290, +5 for the mission, minus 300 for the eSIM, ends on 995.
+// The guided tour: the missions screen of the full app (claim the last daily mission, open the daily chest with
+// 50 points and a jackpot ticket), then the streak, the levels and the Marketplace, where the person redeems an eSIM.
+// Balance 1,290, +10 for the mission, +50 from the chest, minus 300 for the eSIM, ends on 1,050.
 
 type Step = 'missions' | 'streak' | 'levels' | 'market' | 'sheet' | 'code'
+export const TOUR_END = 1050
+
+const MISSIONS: Omit<Mission, 'claimed'>[] = [
+  { id: 'dPlay', title: T.dPlay, art: 'ic-controller.webp', pts: 10, xp: 20, progress: 1, goal: 1, daily: true },
+  { id: 'dPay', title: T.dPay, art: 'ic-pay.webp', pts: 10, xp: 20, progress: 1, goal: 1, daily: true },
+  { id: 'dSave', title: T.dSave, art: 'ic-piggy.webp', pts: 10, xp: 20, progress: 1, goal: 1, daily: true },
+  { id: 'wPay', title: T.wPay, art: 'ic-pay.webp', pts: 30, xp: 50, progress: 3, goal: 5, daily: false },
+  { id: 'wSalary', title: T.wSalary, art: 'ic-salary.webp', pts: 50, xp: 150, progress: 0, goal: 1, daily: false, note: T.salaryNote },
+  { id: 'wInvite', title: T.wInvite, art: 'ic-invite.webp', pts: 100, xp: 200, progress: 0, goal: 1, daily: false },
+  { id: 'wNotify', title: T.wNotify, art: 'ic-bell.webp', pts: 5, xp: 10, progress: 0, goal: 1, daily: false },
+]
 
 export function Tour({ onFinish }: { onFinish: (balance: number) => void }) {
   const [step, setStep] = useState<Step>('missions')
   const [claimed, setClaimed] = useState(false)
-  const balance = step === 'code' ? 995 : claimed ? 1295 : 1290
+  const [chest, setChest] = useState<'closed' | 'open' | 'done'>('closed')
+  const [earned, setEarned] = useState(0)
+  const balance = step === 'code' ? TOUR_END : 1290 + earned
 
-  if (step === 'code') return <EsimCode onFinish={() => onFinish(995)} />
+  if (step === 'code') return <EsimCode onFinish={() => onFinish(TOUR_END)} />
 
-  const titles: Record<Exclude<Step, 'code'>, string> = { missions: S.missions, streak: S.streak, levels: S.levels, market: S.marketplace, sheet: S.marketplace }
-  const index = { missions: 1, streak: 2, levels: 3, market: 4, sheet: 4 }[step]
+  if (step === 'missions') {
+    const missions: Mission[] = MISSIONS.map((mission) => ({ ...mission, claimed: mission.id === 'dPlay' || mission.id === 'dPay' || (mission.id === 'dSave' && claimed) }))
+    const dailyDone = claimed ? 3 : 2
+    return (
+      <>
+        <MissionsScreen
+          balance={balance} missions={missions} dailyDone={dailyDone} chestReady={claimed && chest === 'closed'} chestOpened={chest === 'done'}
+          onClaim={(_, button) => { setClaimed(true); flyCoins(button); window.setTimeout(() => setEarned((value) => value + 10), 650) }}
+          onChest={() => setChest('open')}
+        />
+        <div className="bottom">
+          {chest === 'done' ? (
+            <button className="cta pulse pop" onClick={() => setStep('streak')}>{S.nextStreak}</button>
+          ) : (
+            <div><Coach>{claimed ? S.tapChest : S.tapClaim}</Coach></div>
+          )}
+          <p className="free" style={{ color: 'var(--accent-cyan)', fontWeight: 500 }}>{f(S.tourStep, { i: 1 })}</p>
+        </div>
+        {chest === 'open' && <ChestModal onCollect={(button) => { setChest('done'); flyCoins(button); window.setTimeout(() => setEarned((value) => value + 50), 650) }} />}
+      </>
+    )
+  }
+
+  const titles: Record<'streak' | 'levels' | 'market' | 'sheet', string> = { streak: S.streak, levels: S.levels, market: S.marketplace, sheet: S.marketplace }
+  const index = { streak: 2, levels: 3, market: 4, sheet: 4 }[step]
 
   return (
     <div className="screen">
       <div className="hero-bg dim" style={{ height: 260 }} />
       <ScreenHeader label={S.novaPoints} title={titles[step]} balance={balance} />
       <div key={step} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {step === 'missions' && <Missions claimed={claimed} onClaim={() => setClaimed(true)} />}
         {step === 'streak' && <Streak />}
         {step === 'levels' && <Levels />}
         {(step === 'market' || step === 'sheet') && <Market onEsim={() => setStep('sheet')} live={step === 'market'} />}
       </div>
 
       <div className="bottom">
-        {step === 'missions' && claimed && <button className="cta pulse pop" onClick={() => setStep('streak')}>{S.nextStreak}</button>}
         {step === 'streak' && <button className="cta pulse" onClick={() => setStep('levels')}>{S.nextLevels}</button>}
         {step === 'levels' && <button className="cta pulse" onClick={() => setStep('market')}>{S.nextMarket}</button>}
         <p className="free" style={{ color: 'var(--accent-cyan)', fontWeight: 500 }}>{f(S.tourStep, { i: index })}</p>
@@ -53,72 +91,6 @@ function Card({ children, highlight, dim }: { children: ReactNode; highlight?: b
   return (
     <div className="glass" style={{ borderRadius: 'var(--radius-card)', padding: 14, borderColor: highlight ? 'var(--accent-cyan)' : undefined, boxShadow: highlight ? '0 0 0 1px var(--accent-cyan), 0 0 24px rgba(87,234,238,.25)' : undefined, opacity: dim ? 0.55 : 1, transition: 'opacity .3s' }}>
       {children}
-    </div>
-  )
-}
-
-function Reward({ pts, xp }: { pts: number; xp: number }) {
-  return (
-    <span style={{ fontSize: 13, color: 'var(--accent-cyan)', fontWeight: 500 }}>
-      +{num(pts)} {S.pts}&nbsp;&nbsp; <span style={{ color: 'var(--accent-lime)' }}>+{num(xp)} XP</span>
-    </span>
-  )
-}
-
-function Missions({ claimed, onClaim }: { claimed: boolean; onClaim: () => void }) {
-  const rows = [
-    { icon: 'card', title: S.m2, pts: 30, xp: 50, progress: 0.6, note: S.nOf5 },
-    { icon: 'wallet', title: S.m3, pts: 30, xp: 80, progress: 0, note: S.notStarted },
-    { icon: 'briefcase', title: S.m4, pts: 50, xp: 150, progress: 0, note: S.notStarted },
-    { icon: 'users', title: S.m5, pts: 100, xp: 200, progress: 0, note: S.notStarted },
-  ]
-  return (
-    <>
-      <Chips items={[S.filterAll, S.filterCard, S.filterSave, S.filterFriends]} />
-      <div style={{ position: 'relative' }}>
-        {claimed && <Confetti pieces={24} />}
-        <Card highlight={!claimed}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <IconBox name="bell" />
-            <div style={{ flex: 1 }}>
-              <div className="t-body-m" style={{ fontWeight: 500 }}>{S.m1}</div>
-              <Reward pts={5} xp={10} />
-            </div>
-            {claimed ? (
-              <span className="pop" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 14, fontWeight: 600, color: 'var(--status-success)' }}><Icon name="check" size={16} /> {S.claimed}</span>
-            ) : (
-              <button onClick={onClaim} className="pulse" style={{ background: 'var(--accent-cyan)', color: '#000', fontWeight: 600, fontSize: 14, padding: '8px 16px', borderRadius: 999 }}>{S.claim}</button>
-            )}
-          </div>
-        </Card>
-      </div>
-      {!claimed && <div><Coach>{S.tapClaim}</Coach></div>}
-      {claimed && (
-        <div className="pop t-body-m" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Coin size={20} /> {S.claimedToast}</div>
-      )}
-      {rows.map((row) => (
-        <Card key={row.title} dim>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <IconBox name={row.icon} />
-            <div style={{ flex: 1 }}>
-              <div className="t-body-m" style={{ fontWeight: 500 }}>{row.title}</div>
-              <Reward pts={row.pts} xp={row.xp} />
-            </div>
-          </div>
-          <div style={{ height: 4, borderRadius: 9, background: 'rgba(255,255,255,.12)', margin: '12px 0 8px' }}>
-            <div style={{ width: `${row.progress * 100}%`, height: '100%', borderRadius: 9, background: 'var(--accent-cyan)' }} />
-          </div>
-          <span className="t-label-s faint">{row.note}</span>
-        </Card>
-      ))}
-    </>
-  )
-}
-
-function IconBox({ name }: { name: string }) {
-  return (
-    <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(255,255,255,.08)', display: 'grid', placeItems: 'center', color: 'var(--text-secondary)' }}>
-      <Icon name={name} size={20} />
     </div>
   )
 }
@@ -227,7 +199,7 @@ function RedeemSheet({ onRedeem }: { onRedeem: () => void }) {
           </div>
         </div>
         <div className="glass" style={{ borderRadius: 16, padding: '4px 14px', margin: '18px 0' }}>
-          {[[S.price, `${num(300)} ${S.points}`], [S.balanceAfter, `${num(995)} ${S.points}`]].map(([label, value]) => (
+          {[[S.price, `${num(300)} ${S.points}`], [S.balanceAfter, `${num(TOUR_END)} ${S.points}`]].map(([label, value]) => (
             <div key={label} style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0' }} className="t-body-m">
               <span className="muted">{label}</span><span style={{ fontWeight: 600 }}>{value}</span>
             </div>

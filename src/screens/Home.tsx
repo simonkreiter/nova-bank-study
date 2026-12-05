@@ -155,11 +155,13 @@ export function Home({ balance, game, played, target, toast, toastCoin = true, a
       </section>
 
       {/* The step out of the prototype, above the tab bar */}
+      {/* Room below the content, so nothing has to sit under the panel */}
+      {(target === 'continue' || target === 'jackpot') && <div aria-hidden style={{ height: toast ? 150 : 100, flex: 'none' }} />}
       {(target === 'continue' || target === 'jackpot') && (
         <div className="bottom pop" style={{ bottom: 86 }}>
-          <div className="glass-strong" style={{ borderRadius: 'var(--radius-card-l)', padding: 14, boxShadow: '0 20px 60px rgba(0,0,0,.6)' }}>
+          <div style={{ borderRadius: 'var(--radius-card-l)', padding: 14, background: '#1a1f27', border: '1px solid rgba(255,255,255,.12)', boxShadow: '0 -12px 40px rgba(0,0,0,.75), 0 20px 60px rgba(0,0,0,.6)' }}>
             {toast && (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 12 }} className="t-body-m">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 12, textAlign: 'center' }} className="t-body-m">
                 {toastCoin && <Coin size={20} />} {toast}
               </div>
             )}

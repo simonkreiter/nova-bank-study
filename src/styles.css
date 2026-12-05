@@ -78,7 +78,7 @@ button:disabled { cursor: default; }
 .cta:active { transform: scale(0.97); }
 .cta.secondary { background: var(--glass-fill-strong); color: var(--text-primary); }
 .cta:disabled { opacity: 0.45; }
-.bottom { position: fixed; left: 0; right: 0; margin: 0 auto; bottom: 0; width: min(100%, 430px); padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); z-index: 20; }
+.bottom { position: fixed; left: 0; right: 0; margin: 0 auto; bottom: 0; width: min(100%, 430px); padding: 28px 16px calc(14px + env(safe-area-inset-bottom)); z-index: 20; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.88) 28px); }
 .free { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 10px; }
 
 .coach { display: inline-block; background: var(--accent-cyan); color: var(--cta-fg); font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 12px; animation: coach 1.6s ease-in-out infinite; }
