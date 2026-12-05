@@ -11,7 +11,12 @@ export const LEVEL_SLOTS: Record<1 | 2, Slot[]> = {
   1: ['LVL', 5, 'X', 10, 'X', 10, 'X', 5, 'LVL'],
   2: [40, 20, 'X', 30, 'X', 30, 'X', 20, 40],
 }
-const SKIN = { peg: 0xbffcff, hot: 0xffffff, glow: '87,234,238', gold: '245,198,107' }
+// Level 1 is the cyan board, level 2 the gold board it upgrades to.
+const SKINS = {
+  1: { peg: 0xbffcff, hot: 0xffffff, glow: '87,234,238', gold: '245,198,107' },
+  2: { peg: 0xffd98a, hot: 0xfff6d8, glow: '245,198,107', gold: '255,226,150' },
+} as const
+const SKIN = SKINS[1]
 
 export const W = 324
 export const H = 330
@@ -133,7 +138,7 @@ export const PlinkoBoard = forwardRef<PlinkoHandle, Props>(function PlinkoBoard(
         setGen((g) => g + 1)
       }
       app.canvas.addEventListener('webglcontextlost', lost)
-      const T = { ring: ringTex(), glow: glowTex(64, SKIN.glow), gold: glowTex(64, SKIN.gold), ball: ballTex(), slots1: slotsTex(1, lvlUpLabel), slots2: slotsTex(2, lvlUpLabel) }
+      const T = { ring: ringTex(), glow: glowTex(64, SKIN.glow), glow2: glowTex(64, SKINS[2].glow), gold: glowTex(64, SKIN.gold), ball: ballTex(), slots1: slotsTex(1, lvlUpLabel), slots2: slotsTex(2, lvlUpLabel) }
       let shown = lv.current
 
       const pegs: { s: Sprite; glow: Sprite; hit: number; x: number; y: number }[][] = []
@@ -142,7 +147,7 @@ export const PlinkoBoard = forwardRef<PlinkoHandle, Props>(function PlinkoBoard(
         for (let k = 0; k < r + 3; k++) {
           const x = W / 2 + (k - (r + 2) / 2) * GAP, y = TOP + r * ROW_H
           const glow = new Sprite(T.glow); glow.anchor.set(0.5); glow.position.set(x, y); glow.width = glow.height = 28; glow.alpha = 0.55; glow.blendMode = 'add'
-          const s = new Sprite(pegT); s.anchor.set(0.5); s.position.set(x, y); s.width = s.height = 12; s.tint = SKIN.peg
+          const s = new Sprite(pegT); s.anchor.set(0.5); s.position.set(x, y); s.width = s.height = 12; s.tint = SKINS[shown as 1 | 2].peg; if (shown === 2) glow.texture = T.glow2
           stage.addChild(glow); stage.addChild(s); row.push({ s, glow, hit: 0, x, y })
         }
         pegs.push(row)
@@ -174,10 +179,11 @@ export const PlinkoBoard = forwardRef<PlinkoHandle, Props>(function PlinkoBoard(
           // Level up: new buckets, every peg flashes, every bucket glows.
           shown = lv.current
           slots.texture = shown === 1 ? T.slots1 : T.slots2
-          for (const row of pegs) for (const p of row) p.hit = 1
+          // the new skin rolls down the board row by row, each row flashing as it turns
+          pegs.forEach((row, r) => row.forEach((p) => { p.hit = 1 + r * 0.18 }))
           for (const sg of slotGlow) sg.t = 1.2
         }
-        for (const row of pegs) for (const p of row) if (p.hit > 0) { p.hit = Math.max(0, p.hit - dt * 3); const k = p.hit; p.glow.alpha = 0.55 + k; p.glow.width = p.glow.height = 28 + k * 20; p.s.tint = k > 0.5 ? SKIN.hot : SKIN.peg }
+        for (const row of pegs) for (const p of row) if (p.hit > 0) { p.hit = Math.max(0, p.hit - dt * 3); const k = Math.min(1, p.hit), waiting = p.hit > 1, sk = SKINS[shown as 1 | 2]; if (!waiting) p.glow.texture = shown === 2 ? T.glow2 : T.glow; p.glow.alpha = waiting ? 0.55 : 0.55 + k; p.glow.width = p.glow.height = waiting ? 28 : 28 + k * 20; p.s.tint = waiting ? SKINS[shown === 2 ? 1 : 2].peg : k > 0.5 ? sk.hot : sk.peg }
         for (const sg of slotGlow) if (sg.t > 0) { sg.t = Math.max(0, sg.t - dt * 0.6); sg.g.alpha = Math.min(1, sg.t * 1.5) }
         for (const b of balls) {
           if (b.landed) continue

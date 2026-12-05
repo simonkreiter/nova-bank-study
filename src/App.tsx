@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Blocks } from './screens/Blocks'
+import { FullApp } from './full/FullApp'
+import { T as FT } from './full/strings'
+import { Blocks, Words } from './screens/Blocks'
 import { Drop } from './screens/Drop'
 import { Home, gameTitle, type GameKey } from './screens/Home'
 import { Jackpot } from './screens/Jackpot'
 import { Result } from './screens/Result'
-import { Scratch } from './screens/Scratch'
 import { Spin } from './screens/Spin'
 import { Tour } from './screens/Tour'
 import { Trivia } from './screens/Trivia'
@@ -16,12 +17,13 @@ import { Logo, S, f } from './ui'
 
 type Stage = 'start' | 'play' | 'result' | 'jackpot' | 'entered' | 'end'
 const START_BALANCE = 1240
-const ART: Record<GameKey, string> = { trivia: 'art-trivia.webp', spin: 'art-wheel.webp', scratch: 'art-scratch.webp', drop: 'art-drop.webp', blocks: 'art-blocks.webp' }
+const ART: Record<GameKey, string> = { trivia: 'art-trivia.webp', spin: 'art-wheel.webp', words: 'art-words.webp', drop: 'art-drop.webp', blocks: 'art-blocks.webp' }
 
 export function App() {
   useEffect(() => {
     document.documentElement.lang = lang
   }, [])
+  if (new URLSearchParams(window.location.search).get('flow') === 'app') return <FullApp />
   if (!flow) return <Picker />
   return <Study flow={flow} />
 }
@@ -120,7 +122,7 @@ function Study({ flow }: { flow: Flow }) {
     const lines =
       flow === 'trivia'
         ? [f(S.rightOf3Dot, { n: 3 }), f(S.completed, { game: 'Nova Trivia' })]
-        : flow === 'blocks'
+        : flow === 'blocks' || flow === 'words'
           ? [f(S.gameScore, { n: result.current.score ?? 0 }), f(S.completed, { game: gameTitle(game) })]
           : [f(S.completed, { game: gameTitle(game) }), S.spendInMarket]
     return <Result image={ART[game]} title={f(S.plusPoints, { n: 50 })} lines={lines} cta={flow === 'trivia' ? S.collectPoints : S.backToPoints} onNext={() => toEnd(50)} />
@@ -139,8 +141,8 @@ function Study({ flow }: { flow: Flow }) {
       )
     case 'spin':
       return <Spin balance={balance} onCollect={() => finishGame(50, null)} />
-    case 'scratch':
-      return <Scratch balance={balance} onCollect={() => finishGame(50, null)} />
+    case 'words':
+      return <Words balance={balance} onDone={(score) => finishGame(50, null, score)} />
     case 'drop':
       return <Drop balance={balance} onCollect={() => finishGame(50, null)} />
     case 'blocks':
@@ -166,6 +168,12 @@ function Picker() {
             ))}
           </div>
         ))}
+        <div className="glass" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 'var(--radius-card)', borderColor: 'var(--accent-cyan)' }}>
+          <span className="t-body-l" style={{ flex: 1 }}>{FT.fullApp}</span>
+          {(['de', 'en'] as const).map((code) => (
+            <a key={code} href={`${import.meta.env.BASE_URL}study?flow=app&lang=${code}`} style={{ color: '#000', background: 'var(--accent-cyan)', textDecoration: 'none', fontWeight: 600, fontSize: 14, padding: '8px 14px', borderRadius: 999 }}>{code.toUpperCase()}</a>
+          ))}
+        </div>
       </div>
     </div>
   )

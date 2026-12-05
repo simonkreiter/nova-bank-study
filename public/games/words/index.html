@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en" data-theme="aurora">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mystic Words</title>
+<meta name="description" content="Mystic Words - slide across the letters to find the hidden words before the clock runs out.">
+<meta name="theme-color" content="#1c1648">
+<!-- an inline icon (a magnifier): no favicon.ico request, so no 404 on hosts without one -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='6.5' fill='%237dd3fc' stroke='%23172154' stroke-width='2.6'/%3E%3Cpath d='M15 15l6 6' stroke='%23172154' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="./aurora.config.js"></script>
+<script src="./audio-idle.js"></script>
+  <script type="importmap">{"imports":{"phaser":"./lib/phaser/phaser.esm.js"}}</script>
+  <script type="module" crossorigin src="./assets/index-TAmpG7yO.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/lang-en-C9GpM-YW.js">
+  <link rel="modulepreload" crossorigin href="./assets/lang-pt-BQAYdS_J.js">
+  <link rel="modulepreload" crossorigin href="./assets/lang-es-CAJyWTgx.js">
+  <link rel="modulepreload" crossorigin href="./assets/lang-fr-D4nbFiKZ.js">
+  <link rel="modulepreload" crossorigin href="./assets/lang-de-BMLNrFvB.js">
+  <link rel="modulepreload" crossorigin href="./assets/lang-it-BdJM3jmk.js">
+  <link rel="modulepreload" crossorigin href="./assets/lang-nl-CZUnBxsY.js">
+  <link rel="modulepreload" crossorigin href="./assets/lang-pl-D9wlxgUy.js">
+  <link rel="modulepreload" crossorigin href="./assets/lang-tr-B5lkE6KH.js">
+  <link rel="modulepreload" crossorigin href="./assets/lang-id-C-aO_nFI.js">
+  <link rel="modulepreload" crossorigin href="./assets/i18n-B-axIuf9.js">
+  <link rel="modulepreload" crossorigin href="./assets/audio-DerCTl6C.js">
+  <link rel="modulepreload" crossorigin href="./assets/rules-DVNSFGxc.js">
+  <link rel="modulepreload" crossorigin href="./assets/feel-DB2wsfyX.js">
+  <link rel="modulepreload" crossorigin href="./assets/layout-OqNjH9hN.js">
+  <link rel="modulepreload" crossorigin href="./assets/game-B4ER041r.js">
+  <link rel="stylesheet" crossorigin href="./assets/fonts-GbtHMpI1.css">
+  <link rel="stylesheet" crossorigin href="./assets/index-7wcnQwQN.css">
+  <link rel="stylesheet" crossorigin href="./assets/index-7wcnQwQN-part2.css">
+  <link rel="stylesheet" crossorigin href="./assets/index-7wcnQwQN-part3.css">
+</head>
+<body data-screen="boot">
+
+<!-- Layers, back to front: the backdrop (CSS only), the
+     game UI (scaled down only when the window is smaller than the layout needs), the Phaser effects
+     canvas (no input), then the tutorial hand and dialogs. Every control is real HTML. -->
+<div class="backdrop" aria-hidden="true">
+  <!-- a polar night: stars, three aurora ribbons swaying slowly, two layers of falling snow (transform and
+       opacity only; Calm mode stops them) -->
+  <div class="sky"></div>
+  <i class="aurora a3"></i><i class="aurora a1"></i><i class="aurora a2"></i>
+  <div class="village-foreground"></div><div class="aurora-reflection"></div><div class="window-glow"></div>
+  <div class="snow s1"></div><div class="snow s2"></div><div class="snow s3"></div>
+  <!-- the cover and the menu only: a faint word search behind the logo (src/ui/ghost.ts) -->
+  <div id="ghost" class="ghost"></div>
+  <!-- sparkles over the forest (src/ui/sparkles.ts) -->
+  <div id="sparkles" class="sparkles"></div>
+</div>
+
+<div id="app">
+<!-- the start screen: START unlocks audio and begins the match (its theme and puzzles come from the matchId) -->
+<div id="tap-start" class="tap-start">
+  <img class="tap-logo aurora-logo" src="./art/mysticwords-logo.webp" alt="Mystic Words" />
+  <button type="button" id="btn-start" class="btn-start" disabled data-i18n="start.go">START</button>
+  <p id="start-note" class="start-note" role="status" data-i18n="start.loading">Loading…</p>
+</div>
+
+<div id="viewport">
+<div id="shaker">
+<div id="ui">
+
+  <nav class="corner" aria-label="Game controls" data-i18n-aria="ctl.nav">
+    <button type="button" id="btn-sound" class="icon-btn" aria-label="Mute sound" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5v5c0 .6.4 1 1 1h3l4.3 3.6c.7.5 1.7.1 1.7-.8V5.7c0-.9-1-1.3-1.7-.8L7 8.5H4c-.6 0-1 .4-1 1z"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.6 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" id="btn-full" class="icon-btn" aria-label="Full screen" data-i18n-aria="ctl.full">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v2H5v5H3V3zm11 0h7v7h-2V5h-5V3zM3 14h2v5h5v2H3v-7zm16 0h2v7h-7v-2h5v-5z"/></svg>
+    </button>
+    <button type="button" id="btn-help" class="icon-btn" aria-label="How to play" data-i18n-aria="ctl.help"><span aria-hidden="true">?</span></button>
+    <button type="button" id="btn-forfeit" class="icon-btn btn-forfeit" aria-label="Forfeit the game" data-i18n-aria="ctl.forfeit">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+
+  <header id="hud" aria-label="Round progress" data-i18n-aria="hud.label">
+    <div class="hud-left">
+      <div class="readout readout-clock" id="clock-pill">
+        <svg class="readout-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 9v4.5l3 2M9.5 2.5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span class="readout-label" data-i18n="hud.time">Time</span>
+        <span class="readout-value" id="clock-live" role="timer">2:00</span>
+      </div>
+      <div class="readout" id="found-pill">
+        <svg class="readout-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="readout-label" data-i18n="hud.found">Found</span>
+        <span class="readout-value" id="found-live">0</span>
+      </div>
+      <div class="readout" id="score-pill">
+        <svg class="readout-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 15 8.5l6.7 1-4.8 4.7 1.1 6.6-6-3.2-6 3.2 1.1-6.6-4.8-4.7 6.7-1z"/></svg>
+        <span class="readout-label" data-i18n="hud.score">Score</span>
+        <span class="readout-value" id="score-live">0</span>
+      </div>
+      <div class="readout readout-misses" id="misses-pill">
+        <span class="readout-label" data-i18n="hud.misses">Misses</span>
+        <span class="miss-dots" id="miss-dots"></span>
+      </div>
+      <!-- the combo: words found close together multiply their points; the bar under it drains until it runs out -->
+      <div id="streak" class="streak" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>
+        <span id="streak-count">0</span>
+      </div>
+    </div>
+    <div class="hud-centre">
+      <div id="segments" class="segments" role="progressbar" aria-labelledby="progress-label" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"></div>
+      <p id="progress-label" class="progress-label">Puzzle 1 of 1</p>
+    </div>
+  </header>
+
+  <main id="screens">
+
+    <!-- ================= Puzzle ================= -->
+    <section id="screen-play" class="screen" aria-labelledby="play-heading">
+      <h2 id="play-heading" class="sr-only" data-i18n="play.heading">Find the words</h2>
+      <!-- the round's theme, spun like a slot machine before the first grid deals -->
+      <div class="theme-reveal" id="theme-reveal" hidden aria-hidden="true">
+        <div class="tr-window"><span class="tr-label" data-i18n="theme.label">Theme</span><div class="tr-row"><span id="theme-icon" class="tr-icon" aria-hidden="true"></span><b class="tr-name" id="theme-name"></b></div></div>
+      </div>
+      <div class="play">
+        <div class="sheet" id="sheet">
+          <div class="sel-preview" id="sel-preview" aria-hidden="true"></div>
+          <!-- found words are marked with a glowing stroke: the marks sit under the letters -->
+          <div class="board" id="board" tabindex="0" role="application" aria-roledescription="letter grid"
+               aria-label="Letter grid. Arrow keys move. Space or Enter starts a word, then ends it on its last letter.">
+            <div class="marks" id="marks" aria-hidden="true"></div>
+            <div class="cells" id="cells" aria-hidden="true"></div>
+            <div class="cursor" id="cursor" aria-hidden="true" hidden></div>
+          </div>
+        </div>
+        <aside class="side" aria-labelledby="list-title">
+          <h3 class="list-title" id="list-title" data-i18n="list.title">Find these words</h3>
+          <ul class="word-list" id="word-list"></ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= Results ================= -->
+    <section id="screen-results" class="screen" aria-labelledby="results-title">
+      <div class="panel results">
+        <div class="results-main">
+          <h2 id="results-title" class="results-title">All words found!</h2>
+          <p id="score-detail" class="score-detail"></p>
+          <p class="results-score"><b id="stat-score">0</b><span class="results-best" id="stat-best"></span></p>
+          <div class="tiles" id="tiles">
+            <div class="tile"><span class="tile-value" id="stat-time">0:00</span><span class="tile-label" data-i18n="res.time">Time</span></div>
+            <div class="tile"><span class="tile-value" id="stat-streak">0</span><span class="tile-label" data-i18n="res.combo">Best combo</span></div>
+            <div class="tile"><span class="tile-value" id="stat-misses">0</span><span class="tile-label" data-i18n="res.misses">Misses</span></div>
+          </div>
+          <div class="results-actions">
+            <button type="button" id="btn-finish" class="btn btn-primary" data-i18n="res.finish">FINISH</button>
+          </div>
+          <p class="save-status" id="save-status" role="status"><span id="save-text"></span> <button type="button" id="btn-retry" class="btn btn-light btn-sm" data-i18n="res.retry" hidden>Retry</button></p>
+        </div>
+        <div class="results-lists">
+          <!-- where the score came from (fillPoints in src/ui/celebrate.ts) -->
+          <div class="column column--points">
+            <h3 id="col-points-h"><i class="dot dot--pts" aria-hidden="true"></i><span data-i18n="res.points">Points</span></h3>
+            <ul id="col-points" class="points-list" aria-labelledby="col-points-h"></ul>
+          </div>
+          <div class="column">
+            <h3 id="col-found-h"><i class="dot dot--ok" aria-hidden="true"></i><span data-i18n="res.words">Words found</span></h3>
+            <ul id="col-found" aria-labelledby="col-found-h"></ul>
+          </div>
+          <div class="column column--missed" id="col-missed-box">
+            <h3 id="col-missed-h"><i class="dot dot--miss" aria-hidden="true"></i><span data-i18n="res.missed">Words missed</span></h3>
+            <ul id="col-missed" aria-labelledby="col-missed-h"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Empty ================= -->
+    <section id="screen-empty" class="screen" aria-labelledby="empty-title">
+      <div class="panel panel--narrow">
+        <h2 id="empty-title" class="results-title" data-i18n="empty.title">No themes to play</h2>
+        <p id="empty-body" class="empty-body"></p>
+      </div>
+    </section>
+  </main>
+</div>
+</div>
+</div>
+</div>
+
+<div id="stage" aria-hidden="true"></div>
+<div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+<!-- between screens: two diagonal stripes sweep across with the transition picture filling in behind them -->
+<div id="curtain" class="curtain" aria-hidden="true"><b class="curtain-art"></b><i></i><i></i></div>
+
+<!-- ================= Dialogs ================= -->
+<div id="dialog-help" class="dialog" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+  <div class="dialog-panel">
+    <h2 id="help-title" data-i18n="help.title">How to play</h2>
+    <!-- head-to-head first: the one thing that makes this game different -->
+    <div class="help-h2h">
+      <span class="help-vs" aria-hidden="true">VS</span>
+      <p data-i18n-html="help.h2h"></p>
+    </div>
+    <ol class="help-list">
+      <li data-i18n-html="help.li1"></li>
+      <li data-i18n-html="help.li2"></li>
+      <li data-i18n-html="help.li3"></li>
+      <li data-i18n-html="help.li4"></li>
+      <li data-i18n-html="help.li5"></li>
+    </ol>
+    <p class="help-paused" id="help-paused" data-i18n="help.paused">The clock is paused while this is open.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-primary" data-close-dialog data-i18n="help.ok">Got it</button>
+    </div>
+  </div>
+</div>
+
+<div id="dialog-confirm" class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-body" hidden>
+  <div class="dialog-panel dialog-panel--small">
+    <h2 id="confirm-title" data-i18n="forfeit.title">Forfeit the game?</h2>
+    <p id="confirm-body" class="confirm-body" data-i18n="forfeit.body">The game ends now. You keep the points you have, minus the words you have not found. There is no second try.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-light" data-close-dialog data-i18n="confirm.keep">Keep playing</button>
+      <button type="button" id="btn-confirm-forfeit" class="btn btn-warn" data-i18n="forfeit.yes">Forfeit</button>
+    </div>
+  </div>
+</div>
+
+<p id="live" class="sr-only" role="status" aria-live="polite"></p>
+<p id="live-assertive" class="sr-only" role="alert" aria-live="assertive"></p>
+
+</body>
+</html>

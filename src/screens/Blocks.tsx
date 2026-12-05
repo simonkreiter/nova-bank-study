@@ -2,17 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import { lang } from '../study'
 import { FreeLine, S, ScreenHeader, f } from '../ui'
 
-// Jungle Block, the skill game: the Low6 block puzzle (Rivalz minigame) in a 30 second round, running inside the
-// Nova screen. The game sends GAME_ENDED with its score and QUIT_VIEW when the player taps finish. Every player
-// gets the same blocks, because the match id is fixed.
+// The two Low6 skill games, each running inside the Nova screen and paying a flat 50 points:
+// Jungle Block, the block puzzle (Rivalz minigame), in a 30 second round, and Mystic Words, the word search, with a
+// Nova money theme: five short money words in one small grid, across and down only, 45 seconds.
+// Both send GAME_ENDED with their score and QUIT_VIEW when the player taps finish. Every player gets the same game.
 
 type GameMessage = { eventName?: string; context?: { score?: number } }
+type Props = { balance: number; onDone: (score: number) => void }
 
-export function Blocks({ balance, onDone }: { balance: number; onDone: (score: number) => void }) {
+function SkillGame({ balance, onDone, title, path, hint, ratio }: Props & { title: string; path: string; hint: string; ratio?: [number, number] }) {
   const [score, setScore] = useState<number | null>(null)
   const finished = useRef(false)
   const last = useRef(0)
-  const src = `${import.meta.env.BASE_URL}games/blocks/index.html?lang=${lang}`
+  const src = `${import.meta.env.BASE_URL}games/${path}?lang=${lang}`
 
   useEffect(() => {
     function onMessage(event: MessageEvent<GameMessage>) {
@@ -36,16 +38,20 @@ export function Blocks({ balance, onDone }: { balance: number; onDone: (score: n
     onDone(last.current)
   }
 
+  // A fixed-shape game keeps its shape, as large as the screen allows; a responsive one fills the space.
+  const box = ratio
+    ? { height: `min(calc(100dvh - 150px), calc((100vw - 32px) * ${ratio[1]} / ${ratio[0]}))`, aspectRatio: `${ratio[0]} / ${ratio[1]}` }
+    : { height: 'calc(100dvh - 150px)', width: '100%' }
+
   return (
     <div className="screen" style={{ paddingBottom: score === null ? 16 : 120 }}>
       <div className="hero-bg dim" style={{ height: 300 }} />
-      <ScreenHeader label={S.gameOfTheDay} title="Jungle Block" balance={balance} />
-      {/* The game is 750 x 1396: keep that shape, as large as the screen allows. */}
-      <div style={{ alignSelf: 'center', height: 'min(calc(100dvh - 150px), calc((100vw - 32px) * 1396 / 750))', aspectRatio: '750 / 1396', maxWidth: '100%', borderRadius: 22, overflow: 'hidden', border: '1px solid var(--glass-stroke)', background: '#000' }}>
-        <iframe title="Jungle Block" src={src} style={{ display: 'block', width: '100%', height: '100%', border: 0 }} allow="autoplay" />
+      <ScreenHeader label={S.gameOfTheDay} title={title} balance={balance} />
+      <div style={{ alignSelf: 'center', ...box, maxWidth: '100%', borderRadius: 22, overflow: 'hidden', border: '1px solid var(--glass-stroke)', background: '#000' }}>
+        <iframe title={title} src={src} style={{ display: 'block', width: '100%', height: '100%', border: 0 }} allow="autoplay" />
       </div>
       {score === null ? (
-        <p className="t-body-s center" style={{ color: 'var(--text-secondary)', margin: '8px 0 0' }}>{S.blocksHint}</p>
+        <p className="t-body-s center" style={{ color: 'var(--text-secondary)', margin: '8px 0 0' }}>{hint}</p>
       ) : (
         <div className="bottom pop">
           <button className="cta pulse" onClick={collect}>{f(S.collectN, { n: 50 })}</button>
@@ -54,4 +60,12 @@ export function Blocks({ balance, onDone }: { balance: number; onDone: (score: n
       )}
     </div>
   )
+}
+
+export function Blocks(props: Props) {
+  return <SkillGame {...props} title="Jungle Block" path="blocks/index.html" hint={S.blocksHint} ratio={[750, 1396]} />
+}
+
+export function Words(props: Props) {
+  return <SkillGame {...props} title="Mystic Words" path="words/index.html" hint={S.wordsHint} />
 }

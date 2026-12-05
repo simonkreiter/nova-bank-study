@@ -5,7 +5,7 @@
 
 import type { Lang } from './i18n'
 
-export const FLOWS = ['trivia', 'spin', 'scratch', 'drop', 'blocks', 'tour', 'jackpot'] as const
+export const FLOWS = ['trivia', 'spin', 'words', 'drop', 'blocks', 'tour', 'jackpot'] as const
 export type Flow = (typeof FLOWS)[number]
 
 export type Result = {

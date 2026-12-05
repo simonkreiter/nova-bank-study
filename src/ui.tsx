@@ -109,7 +109,7 @@ export function useCountUp(target: number, ms = 900) {
 export function BalanceChip({ value }: { value: number }) {
   const shown = useCountUp(value)
   return (
-    <div className="glass-strong" style={{ display: 'flex', alignItems: 'center', gap: 6, height: 40, padding: '0 14px 0 8px', borderRadius: 999 }}>
+    <div data-balance className="glass-strong" style={{ display: 'flex', alignItems: 'center', gap: 6, height: 40, padding: '0 14px 0 8px', borderRadius: 999 }}>
       <Coin size={24} />
       <span style={{ fontSize: 16, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{num(shown)}</span>
     </div>

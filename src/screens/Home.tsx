@@ -1,13 +1,13 @@
 import { useEffect } from 'react'
 import { Avatar, Coach, Coin, Icon, Logo, S, art, num, useCountUp } from '../ui'
 
-export type GameKey = 'trivia' | 'spin' | 'scratch' | 'drop' | 'blocks'
+export type GameKey = 'trivia' | 'spin' | 'words' | 'drop' | 'blocks'
 export type HomeTarget = 'play' | 'missions' | 'jackpot' | 'continue'
 
 const GAMES: Record<GameKey, { title: string; tag: 'knowledge' | 'chance' | 'skill'; art: string; desc: string }> = {
   trivia: { title: 'Nova Trivia', tag: 'knowledge', art: 'art-trivia.webp', desc: S.triviaDesc },
   spin: { title: 'Nova Spin', tag: 'chance', art: 'art-wheel.webp', desc: S.spinDesc },
-  scratch: { title: 'Nova Scratch', tag: 'chance', art: 'art-scratch.webp', desc: S.scratchDesc },
+  words: { title: 'Mystic Words', tag: 'knowledge', art: 'art-words.webp', desc: S.wordsDesc },
   drop: { title: 'Nova Drop', tag: 'chance', art: 'art-drop.webp', desc: S.dropDesc },
   blocks: { title: 'Jungle Block', tag: 'skill', art: 'art-blocks.webp', desc: S.blocksDesc },
 }

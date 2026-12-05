@@ -123,7 +123,7 @@ function IconBox({ name }: { name: string }) {
   )
 }
 
-function Streak() {
+export function Streak() {
   return (
     <>
       <div className="center" style={{ position: 'relative' }}>
@@ -153,7 +153,7 @@ function Streak() {
   )
 }
 
-function Levels() {
+export function Levels() {
   const tiers = [
     { name: S.bronze, perk: S.earnRate, tag: S.now, colour: 'linear-gradient(160deg,#e9a979,#b86d3e)', active: true },
     { name: S.silver, perk: S.silverPerk, tag: `${num(1500)} XP`, colour: 'linear-gradient(160deg,#f2f6f9,#9eabb6)' },
@@ -192,7 +192,7 @@ const ITEMS = [
   { key: 'train', title: S.train, price: 1000, art: 'art-train.webp' },
 ]
 
-function Market({ onEsim, live }: { onEsim: () => void; live: boolean }) {
+export function Market({ onEsim, live }: { onEsim: () => void; live: boolean }) {
   return (
     <>
       <Chips items={[S.filterAll, S.catData, S.catFood, S.catTravel]} />

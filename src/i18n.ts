@@ -21,6 +21,8 @@ const en = {
   blocksDesc: '30 seconds to place blocks. Full rows and columns score.',
   gameScore: 'Game score: {n}',
   blocksHint: 'Drag the blocks onto the grid. Full rows and columns score.',
+  wordsDesc: '45 seconds to find five money words.',
+  wordsHint: 'Slide across the letters to mark a word.',
   playNow: 'Play now',
   playedToday: 'Played today. A new game is waiting tomorrow.',
   doneForToday: 'Done for today',
@@ -83,12 +85,6 @@ const en = {
   wheelPts: 'PTS',
   nextTime: ['NEXT', 'TIME'],
 
-  // Scratch
-  scratchDesc: 'Scratch the card. Three of the same earns points from the fixed pool.',
-  scratchHere: 'Scratch here',
-  scratchPool: 'Points come from this week’s fixed pool.',
-  scratchNotEvery: 'Not every card wins.',
-  keepScratching: 'Keep scratching with your finger.',
   revealAll: 'Reveal all',
   threeOfAKind: 'Three of a kind: +50 points',
 
@@ -102,6 +98,10 @@ const en = {
   level2: 'Level 2: higher points per bucket.',
   dropSum: '+10, +10, Level up, then +30 on Level 2.',
   lvlUp: ['LVL', 'UP'],
+  levelUpTitle: 'LEVEL UP!',
+  goldBoard: 'Gold board unlocked. Buckets up to 40 points.',
+  playLevel2: 'Play level 2',
+  level2Banner: 'LEVEL 2',
 
   // Tour
   tapMissions: 'Tap Missions to start the tour',
@@ -170,7 +170,7 @@ const en = {
 
   // Picker (only without ?flow=)
   pickerTitle: 'Nova Bank study prototype',
-  flowNames: { trivia: 'Trivia', spin: 'Spin', scratch: 'Scratch', drop: 'Drop', blocks: 'Blocks', tour: 'Tour', jackpot: 'Jackpot' },
+  flowNames: { trivia: 'Trivia', spin: 'Spin', words: 'Words', drop: 'Drop', blocks: 'Blocks', tour: 'Tour', jackpot: 'Jackpot' },
 }
 
 export type Strings = typeof en
@@ -193,6 +193,8 @@ const de: Strings = {
   blocksDesc: '30 Sekunden Blöcke setzen. Volle Reihen und Spalten bringen Punkte.',
   gameScore: 'Spielstand: {n}',
   blocksHint: 'Zieh die Blöcke aufs Spielfeld. Volle Reihen und Spalten bringen Punkte.',
+  wordsDesc: '45 Sekunden, fünf Geldwörter finden.',
+  wordsHint: 'Wisch über die Buchstaben, um ein Wort zu markieren.',
   playNow: 'Jetzt spielen',
   playedToday: 'Heute gespielt. Morgen wartet ein neues Spiel.',
   doneForToday: 'Für heute erledigt',
@@ -253,11 +255,6 @@ const de: Strings = {
   wheelPts: 'PKT',
   nextTime: ['NÄCHSTES', 'MAL'],
 
-  scratchDesc: 'Rubbel die Karte frei. Drei gleiche bringen Punkte aus dem festen Kontingent.',
-  scratchHere: 'Hier rubbeln',
-  scratchPool: 'Die Punkte kommen aus dem festen Wochenkontingent.',
-  scratchNotEvery: 'Nicht jede Karte gewinnt.',
-  keepScratching: 'Rubbel mit dem Finger weiter.',
   revealAll: 'Alles aufdecken',
   threeOfAKind: 'Drei gleiche: +50 Punkte',
 
@@ -270,6 +267,10 @@ const de: Strings = {
   level2: 'Level 2: mehr Punkte pro Fach.',
   dropSum: '+10, +10, Level up, dann +30 auf Level 2.',
   lvlUp: ['LVL', 'UP'],
+  levelUpTitle: 'LEVEL UP!',
+  goldBoard: 'Gold-Brett freigeschaltet. Fächer bis 40 Punkte.',
+  playLevel2: 'Level 2 spielen',
+  level2Banner: 'LEVEL 2',
 
   tapMissions: 'Tippe auf Missionen, um den Rundgang zu starten',
   tourStep: 'Rundgang, Schritt {i} von 4',
@@ -335,7 +336,7 @@ const de: Strings = {
   noEntry: 'Heute keine Jackpot-Teilnahme',
 
   pickerTitle: 'Nova Bank Studienprototyp',
-  flowNames: { trivia: 'Trivia', spin: 'Spin', scratch: 'Scratch', drop: 'Drop', blocks: 'Blocks', tour: 'Rundgang', jackpot: 'Jackpot' },
+  flowNames: { trivia: 'Trivia', spin: 'Spin', words: 'Words', drop: 'Drop', blocks: 'Blocks', tour: 'Rundgang', jackpot: 'Jackpot' },
 }
 
 export const STRINGS: Record<Lang, Strings> = { en, de }
