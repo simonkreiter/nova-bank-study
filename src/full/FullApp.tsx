@@ -17,7 +17,7 @@ import { T } from './strings'
 // before they are mapped onto the questionnaire. Everything lives in memory and resets on reload.
 
 type Tab = 'home' | 'cards' | 'payments' | 'points' | 'profile'
-type Sub = null | 'missions' | 'jackpot' | 'streak' | 'levels' | 'shop' | { game: GameKey } | { result: GameKey; right: number | null; score: number | null }
+type Sub = null | 'missions' | 'jackpot' | 'streak' | 'levels' | 'shop' | { game: GameKey } | { result: GameKey; score: number | null }
 
 const START_TXS: Tx[] = [
   { id: 1, title: 'Spar', group: 'today', time: '08:12', amount: -23.4, points: 11, kind: 'card' },
@@ -115,16 +115,14 @@ export function FullApp() {
     window.setTimeout(() => earn(50, button), 50)
   }
 
-  function finishGame(game: GameKey, right: number | null, score: number | null) {
-    setSub({ result: game, right, score })
+  function finishGame(game: GameKey, score: number | null) {
+    setSub({ result: game, score })
   }
 
-  function afterResult(game: GameKey, won: boolean) {
+  function afterResult(game: GameKey) {
     setPlayed((list) => [...list, game])
-    if (won) {
-      setPoints((value) => value + 50)
-      setXp((value) => value + 25)
-    }
+    setPoints((value) => value + 50)
+    setXp((value) => value + 25)
     bump('dPlay')
     addTicket()
     setPot((value) => value + 25)
@@ -134,20 +132,19 @@ export function FullApp() {
 
   // Inner screens and games cover the tab bar.
   if (sub && typeof sub === 'object' && 'game' in sub) {
-    const done = (right: number | null = null, score: number | null = null) => finishGame(sub.game, right, score)
+    const done = (score: number | null = null) => finishGame(sub.game, score)
     switch (sub.game) {
-      case 'trivia': return <Trivia balance={points} onDone={(right) => done(right)} />
+      case 'trivia': return <Trivia balance={points} onDone={() => done()} />
       case 'spin': return <Spin balance={points} onCollect={() => done()} />
-      case 'words': return <Words balance={points} onDone={(score) => done(null, score)} />
+      case 'words': return <Words balance={points} onDone={(score) => done(score)} />
       case 'drop': return <Drop balance={points} onCollect={() => done()} />
-      case 'blocks': return <Blocks balance={points} onDone={(score) => done(null, score)} />
+      case 'blocks': return <Blocks balance={points} onDone={(score) => done(score)} />
     }
   }
   if (sub && typeof sub === 'object' && 'result' in sub) {
-    const won = sub.result !== 'trivia' || sub.right === 3
     const art = GAMES.find((game) => game.key === sub.result)!.art
     const lines = [progress.dPlay === 0 ? T.missionDone : f(S.completed, { game: gameTitle(sub.result) }), T.plusTicket]
-    return <Result image={art} win={won} title={won ? f(S.plusPoints, { n: 50 }) : f(S.rightOf3, { n: sub.right ?? 0 })} lines={sub.result === 'blocks' || sub.result === 'words' ? [f(S.gameScore, { n: sub.score ?? 0 }), ...lines] : lines} cta={T.backToPoints} onNext={() => afterResult(sub.result, won)} />
+    return <Result image={art} title={f(S.plusPoints, { n: 50 })} lines={sub.result === 'blocks' || sub.result === 'words' ? [f(S.gameScore, { n: sub.score ?? 0 }), ...lines] : lines} cta={T.backToPoints} onNext={() => afterResult(sub.result)} />
   }
 
   const back = () => setSub(null)

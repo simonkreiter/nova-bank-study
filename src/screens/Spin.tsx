@@ -21,16 +21,16 @@ type Wedge = { value: string; fill: string; ink: string }
 const CYAN = 'url(#w-cyan)'
 const BLUE = 'url(#w-blue)'
 const DARK = 'url(#w-dark)'
-const GOLD = 'url(#w-gold)'
+// Only two outcomes, 50 points or none, so the wheel promises the same reward as the quiz (exposé, H1).
 const WEDGES: Wedge[] = [
   { value: '50', fill: CYAN, ink: '#0a1418' },
-  { value: '500', fill: GOLD, ink: '#2a1a02' },
-  { value: 'next', fill: DARK, ink: '#ffffff' },
-  { value: '20', fill: BLUE, ink: '#ffffff' },
-  { value: '100', fill: CYAN, ink: '#0a1418' },
   { value: 'next', fill: DARK, ink: '#ffffff' },
   { value: '50', fill: BLUE, ink: '#ffffff' },
-  { value: '20', fill: CYAN, ink: '#0a1418' },
+  { value: 'next', fill: DARK, ink: '#ffffff' },
+  { value: '50', fill: CYAN, ink: '#0a1418' },
+  { value: 'next', fill: DARK, ink: '#ffffff' },
+  { value: '50', fill: BLUE, ink: '#ffffff' },
+  { value: 'next', fill: DARK, ink: '#ffffff' },
 ]
 const WIN = 0
 
@@ -85,7 +85,6 @@ export function Spin({ balance, onCollect }: { balance: number; onCollect: () =>
             <radialGradient id="w-cyan" cx="50%" cy="50%" r="50%"><stop offset="0.3" stopColor="#c9fbfd" /><stop offset="1" stopColor="#57d6e0" /></radialGradient>
             <radialGradient id="w-blue" cx="50%" cy="50%" r="50%"><stop offset="0.3" stopColor="#3f7dff" /><stop offset="1" stopColor="#1638b8" /></radialGradient>
             <radialGradient id="w-dark" cx="50%" cy="50%" r="50%"><stop offset="0.3" stopColor="#1c2530" /><stop offset="1" stopColor="#0a0f16" /></radialGradient>
-            <radialGradient id="w-gold" cx="50%" cy="50%" r="50%"><stop offset="0.3" stopColor="#ffe6a8" /><stop offset="1" stopColor="#e0a944" /></radialGradient>
             <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff1c4" /><stop offset="0.3" stopColor="#e9b54e" /><stop offset="0.55" stopColor="#8a5a12" /><stop offset="0.8" stopColor="#f1c665" /><stop offset="1" stopColor="#7a4c0c" /></linearGradient>
             <linearGradient id="pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff0bd" /><stop offset="0.6" stopColor="#e3a83c" /><stop offset="1" stopColor="#8a5a12" /></linearGradient>
             <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" /></filter>

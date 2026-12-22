@@ -32,7 +32,6 @@ function Study({ flow }: { flow: Flow }) {
   const game: GameKey = flow === 'tour' ? 'trivia' : flow === 'jackpot' ? 'spin' : flow
   const [stage, setStage] = useState<Stage>('start')
   const [balance, setBalance] = useState(flow === 'tour' || flow === 'jackpot' ? 1290 : START_BALANCE)
-  const [correct, setCorrect] = useState<number | null>(null)
   const [entered, setEntered] = useState<boolean | null>(null)
   const [sent, setSent] = useState(false)
   const result = useRef<StudyResult>({ points: null, correct: null, jackpot: null })
@@ -46,8 +45,8 @@ function Study({ flow }: { flow: Flow }) {
     if (stage === 'end') post(result.current, 'auto')
   }, [stage])
 
-  function finishGame(points: number, right: number | null, score: number | null = null) {
-    result.current = { points, correct: right, jackpot: null, score }
+  function finishGame(points: number, right: number | null, score: number | null = null, attempts: number | null = null) {
+    result.current = { points, correct: right, jackpot: null, score, attempts }
     setStage('result')
   }
 
@@ -79,8 +78,7 @@ function Study({ flow }: { flow: Flow }) {
       )
     }
     if (end) {
-      const won = (result.current.points ?? 0) > 0
-      return <Home balance={balance} game={game} played target="continue" toast={won ? f(S.pointsFrom, { game: gameTitle(game) }) : f(S.rightOf3, { n: correct ?? 0 })} toastCoin={won} sent={sent} onAction={continueToSurvey} />
+      return <Home balance={balance} game={game} played target="continue" toast={f(S.pointsFrom, { game: gameTitle(game) })} sent={sent} onAction={continueToSurvey} />
     }
     return <Home balance={balance} game={game} played={false} target="play" onPlay={() => setStage('play')} />
   }
@@ -111,13 +109,9 @@ function Study({ flow }: { flow: Flow }) {
   }
 
   if (stage === 'result') {
-    const points = result.current.points ?? 0
-    if (flow === 'trivia' && points === 0) {
-      return <Result image={ART.trivia} win={false} title={f(S.rightOf3, { n: correct ?? 0 })} lines={[S.soClose, S.newQuestions]} cta={S.backToPoints} onNext={() => toEnd()} />
-    }
     const lines =
       flow === 'trivia'
-        ? [f(S.rightOf3Dot, { n: 3 }), f(S.completed, { game: 'Nova Trivia' })]
+        ? [S.allRight, f(S.completed, { game: 'Nova Trivia' })]
         : flow === 'blocks' || flow === 'words'
           ? [f(S.gameScore, { n: result.current.score ?? 0 }), f(S.completed, { game: gameTitle(game) })]
           : [f(S.completed, { game: gameTitle(game) }), S.spendInMarket]
@@ -129,10 +123,7 @@ function Study({ flow }: { flow: Flow }) {
       return (
         <Trivia
           balance={balance}
-          onDone={(right) => {
-            setCorrect(right)
-            finishGame(right === 3 ? 50 : 0, right)
-          }}
+          onDone={(firstTry, attempts) => finishGame(50, firstTry, null, attempts)}
         />
       )
     case 'spin':

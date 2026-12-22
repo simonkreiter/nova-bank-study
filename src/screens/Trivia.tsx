@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { FreeLine, S, ScreenHeader, f } from '../ui'
 
-// Nova Trivia (Figma T1 to T3): three questions, 15 seconds each, a ring that runs down. Points only for 3 of 3.
-// A question with no answer when the time runs out counts as wrong. This is the knowledge game, so the result
-// really depends on the answers.
+// Nova Trivia (Figma T1 to T3): three questions, 15 seconds each, a ring that runs down. After a wrong answer
+// or when the time runs out, the person tries the same question again until it is right, so everyone ends with
+// 3 right answers and the same 50 points as in the wheel. The points still depend on right answers. What differs
+// between people is how many questions were right on the first try: that number goes to the questionnaire.
 
 const SECONDS = 15
 const QUESTIONS = [
@@ -12,19 +13,24 @@ const QUESTIONS = [
   { q: S.q3, a: S.q3a, right: 1 },
 ]
 
-export function Trivia({ balance, onDone }: { balance: number; onDone: (correct: number) => void }) {
+export function Trivia({ balance, onDone }: { balance: number; onDone: (firstTry: number, attempts: number) => void }) {
   const [index, setIndex] = useState(0)
   const [left, setLeft] = useState(SECONDS)
   const [picked, setPicked] = useState<number | null>(null)
   const [timedOut, setTimedOut] = useState(false)
-  const correct = useRef(0)
+  const [ruledOut, setRuledOut] = useState<number[]>([])
+  const firstTry = useRef(0)
+  const attempts = useRef(0)
+  const retrying = useRef(false)
   const question = QUESTIONS[index]
   const answered = picked !== null || timedOut
+  const solved = picked === question.right
 
   // The clock: one tick a second until an answer or zero.
   useEffect(() => {
     if (answered) return
     if (left <= 0) {
+      attempts.current += 1
       setTimedOut(true)
       return
     }
@@ -32,25 +38,31 @@ export function Trivia({ balance, onDone }: { balance: number; onDone: (correct:
     return () => window.clearTimeout(timer)
   }, [left, answered])
 
-  // After an answer: a moment to see right and wrong, then the next question or the result.
+  // After an answer: a moment to see it, then the next question or the result, or the same question again.
   useEffect(() => {
     if (!answered) return
     const timer = window.setTimeout(() => {
-      if (index === QUESTIONS.length - 1) onDone(correct.current)
-      else {
-        setIndex(index + 1)
-        setLeft(SECONDS)
-        setPicked(null)
-        setTimedOut(false)
+      if (solved && index === QUESTIONS.length - 1) {
+        onDone(firstTry.current, attempts.current)
+        return
       }
+      if (solved) {
+        setIndex(index + 1)
+        setRuledOut([])
+      } else if (picked !== null) setRuledOut((options) => [...options, picked])
+      retrying.current = !solved
+      setLeft(SECONDS)
+      setPicked(null)
+      setTimedOut(false)
     }, 1700)
     return () => window.clearTimeout(timer)
-  }, [answered, index, onDone])
+  }, [answered, solved, picked, index, onDone])
 
   function choose(option: number) {
-    if (answered) return
+    if (answered || ruledOut.includes(option)) return
+    attempts.current += 1
     setPicked(option)
-    if (option === question.right) correct.current += 1
+    if (option === question.right && !retrying.current) firstTry.current += 1
   }
 
   const hint = !answered
@@ -58,10 +70,10 @@ export function Trivia({ balance, onDone }: { balance: number; onDone: (correct:
       ? S.timeoutRule
       : S.triviaRule
     : timedOut
-      ? S.timeUp
-      : picked === question.right
+      ? S.timeUpRetry
+      : solved
         ? S.correctNext
-        : S.wrongNext
+        : S.wrongRetry
 
   const ring = 2 * Math.PI * 24
   const urgent = left <= 5 && !answered
@@ -92,12 +104,12 @@ export function Trivia({ balance, onDone }: { balance: number; onDone: (correct:
 
       <div key={`a${index}`} style={{ display: 'grid', gap: 12 }}>
         {question.a.map((answer, option) => {
-          const isRight = answered && option === question.right
-          const isWrong = answered && option === picked && option !== question.right
+          const isRight = solved && option === picked
+          const isWrong = ruledOut.includes(option) || (option === picked && !solved)
           const border = isRight ? 'var(--status-success)' : isWrong ? '#ff8a8a' : 'var(--glass-stroke)'
           const bg = isRight ? 'rgba(86,210,152,.14)' : isWrong ? 'rgba(255,107,107,.12)' : 'rgba(255,255,255,.06)'
           return (
-            <button key={answer} onClick={() => choose(option)} disabled={answered} className="fade-in" style={{ animationDelay: `${option * 0.05}s`, display: 'flex', alignItems: 'center', gap: 14, minHeight: 60, padding: '0 16px', borderRadius: 'var(--radius-m)', border: `1px solid ${border}`, background: bg, textAlign: 'left', transition: 'background .2s, border-color .2s' }}>
+            <button key={answer} onClick={() => choose(option)} disabled={answered || isWrong} className="fade-in" style={{ animationDelay: `${option * 0.05}s`, display: 'flex', alignItems: 'center', gap: 14, minHeight: 60, padding: '0 16px', borderRadius: 'var(--radius-m)', border: `1px solid ${border}`, background: bg, textAlign: 'left', transition: 'background .2s, border-color .2s' }}>
               <span style={{ width: 26, height: 26, borderRadius: 8, display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 600, background: isRight ? 'var(--status-success)' : isWrong ? '#ff8a8a' : 'rgba(255,255,255,.12)', color: isRight || isWrong ? '#000' : '#fff' }}>{'ABCD'[option]}</span>
               <span className="t-body-l" style={{ fontWeight: 500, flex: 1 }}>{answer}</span>
               {isRight && <span className="t-label-s" style={{ color: 'var(--status-success)' }}>{S.correctAnswer}</span>}

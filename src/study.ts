@@ -10,9 +10,10 @@ export type Flow = (typeof FLOWS)[number]
 
 export type Result = {
   points: number | null
-  correct: number | null
+  correct: number | null // quiz: questions right on the first try
   jackpot: 'entered' | 'not_today' | null
   score?: number | null
+  attempts?: number | null
 }
 
 const params = new URLSearchParams(window.location.search)
@@ -35,6 +36,7 @@ export function post(result: Result, trigger: 'auto' | 'button') {
     correct: result.correct,
     jackpot: result.jackpot,
     score: result.score ?? null,
+    attempts: result.attempts ?? null,
     trigger,
   }
   if (window.parent !== window) window.parent.postMessage(message, '*')
